@@ -1,7 +1,6 @@
-# Don't Remove Credit Telegram - @newstudent1885
+# Credit: Serena
 import time
 import math
-import os
 from pyrogram.errors import FloodWait
 
 class Timer:
@@ -15,12 +14,9 @@ class Timer:
             return True
         return False
 
+timer = Timer()
 
-from datetime import datetime,timedelta
-
-def hrb(value, digits= 2, delim= "", postfix=""):
-    """Return a human-readable file size.
-    """
+def hrb(value, digits=2, delim="", postfix=""):
     if value is None:
         return None
     chosen_unit = "B"
@@ -32,39 +28,26 @@ def hrb(value, digits= 2, delim= "", postfix=""):
             break
     return f"{value:.{digits}f}" + delim + chosen_unit + postfix
 
-def hrt(seconds, precision = 0):
-    """Return a human-readable time delta as a string.
-    """
+def hrt(seconds, precision=0):
     pieces = []
-    value = timedelta(seconds=seconds)
-    
-
-    if value.days:
-        pieces.append(f"{value.days}d")
-
-    seconds = value.seconds
-
-    if seconds >= 3600:
-        hours = int(seconds / 3600)
+    value = seconds
+    if value >= 86400:
+        days = int(value / 86400)
+        pieces.append(f"{days}d")
+        value %= 86400
+    if value >= 3600:
+        hours = int(value / 3600)
         pieces.append(f"{hours}h")
-        seconds -= hours * 3600
-
-    if seconds >= 60:
-        minutes = int(seconds / 60)
+        value %= 3600
+    if value >= 60:
+        minutes = int(value / 60)
         pieces.append(f"{minutes}m")
-        seconds -= minutes * 60
-
-    if seconds > 0 or not pieces:
-        pieces.append(f"{seconds}s")
-
+        value %= 60
+    if value > 0 or not pieces:
+        pieces.append(f"{int(value)}s")
     if not precision:
         return "".join(pieces)
-
     return "".join(pieces[:precision])
-
-
-
-timer = Timer()
 
 async def progress_bar(current, total, reply, start):
     if timer.can_send():
@@ -72,25 +55,23 @@ async def progress_bar(current, total, reply, start):
         diff = now - start
         if diff < 1:
             return
-        else:
-            perc = f"{current * 100 / total:.1f}%"
-            elapsed_time = round(diff)
-            speed = current / elapsed_time
-            remaining_bytes = total - current
-            if speed > 0:
-                eta_seconds = remaining_bytes / speed
-                eta = hrt(eta_seconds, precision=1)
-            else:
-                eta = "-"
-            sp = str(hrb(speed)) + "/s"
-            tot = hrb(total)
-            cur = hrb(current)
-            bar_length = 11
-            completed_length = int(current * bar_length / total)
-            remaining_length = bar_length - completed_length
-            progress_bar = "🟢" * completed_length + "🔴" * remaining_length
-                
-            try:
-                await reply.edit(f'</b>╭──⌯════🌟𝗨𝗣𝗟𝗢𝗔𝗗𝗜𝗡𝗚🌟═════⌯──╮ \n├⚡ {progress_bar}\n ├🚀 𝗦𝗽𝗲𝗲𝗱 ➠ {sp} \n ├📛 𝗣𝗿𝗼𝗴𝗿𝗲𝘀𝘀 ➠ {perc} \n ├📟 𝗟𝗼𝗮𝗱𝗲𝗱 ➠ {cur} \n ├🧲 𝗦𝗶𝘇𝗲 ➠ {tot} \n ├🕑 𝗘𝘁𝗮 ➠ {eta} \n╰─══👨🏻‍💻𝗧𝗨𝗦𝗛𝗔𝗥👨🏻‍💻══─╯</b>') 
-            except FloodWait as e:
-                time.sleep(e.x)
+        perc = f"{current * 100 / total:.1f}%"
+        elapsed = round(diff)
+        speed = current / elapsed if elapsed > 0 else 0
+        remaining = total - current
+        eta = hrt(remaining / speed, 1) if speed > 0 else "-"
+        sp = hrb(speed) + "/s"
+        tot = hrb(total)
+        cur = hrb(current)
+        bar_length = 11
+        filled = int(current * bar_length / total)
+        bar = "🟢" * filled + "🔴" * (bar_length - filled)
+        try:
+            await reply.edit(
+                f"</b>╭──⌯════🌟UPLOADING🌟═════⌯──╮\n├⚡ {bar}\n"
+                f"├🚀 Speed ➠ {sp}\n├📛 Progress ➠ {perc}\n"
+                f"├📟 Loaded ➠ {cur}\n├🧲 Size ➠ {tot}\n"
+                f"├🕑 Eta ➠ {eta}\n╰─══👩🏻‍💻Serena👩🏻‍💻══─╯</b>"
+            )
+        except FloodWait as e:
+            time.sleep(e.x)
